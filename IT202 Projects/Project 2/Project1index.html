@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Living Login</title>
+    <link rel="stylesheet" href="Project1style.css">
+</head>
+<body>
+    <form class="EntireForm" id="loginForm" action="login.php" method="post">
+        <h1>Luxe Living</h1>
+
+        <div>
+            <label class="label">Designer's First Name</label>
+            <div class="inputRow">
+                <input id="designerFirstName" name="designerFirstName" placeholder="Example: John" type="text" required>
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div>
+            <label class="label">Designer's Last Name</label>
+            <div class="inputRow">
+                <input id="designerLastName" name="designerLastName" placeholder="Example: Doe" type="text" required>
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div>
+            <label class="label">Designer's Password</label>
+            <div class="inputRow">
+                <div class="passwordWrapper">
+                    <input id="passwordBox" name="passwordBox" type="password" placeholder="Example: $LL@1" required>
+                    <button type="button" class="eyeButton" id="eyeClick">👁</button>
+                </div>
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div>
+            <label class="label">Designer's ID#</label>
+            <div class="inputRow">
+                <input id="designerID" name="designerID" placeholder="Example: 246" type="text" required>
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div>
+            <label class="label">Designer's Phone Number</label>
+            <div class="inputRow">
+                <input id="designerPhoneNumber" name="designerPhoneNumber" placeholder="Example: 555-555-5555 ext 555" type="text" required>
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div>
+            <label class="label">Designer's Email</label>
+            <div class="inputRow">
+                <input id="designerEmail" name="designerEmail" placeholder="Example: john@LL.com" type="text">
+                <span class="required">REQUIRED</span>
+            </div>
+        </div>
+
+        <div class="checkBox">
+            <input type="checkbox" id="emailCheckBox" name="emailCheckBox" value="yes">
+            <label class="label">Check the box to request an Email Confirmation</label>
+        </div>
+
+        <div class="dropDownMenu">
+            <div>
+                <label class="label">Select a Transaction</label>
+                <select id="transactionSelect" name="transactionSelect" required>
+                    <option value=""></option>
+                    <option value="option1">Search a Designer's Accounts</option>
+                    <option value="option2">Book a Client's Design Meeting</option>
+                    <option value="option3">Cancel a Client's Design Meeting</option>
+                    <option value="option4">Design Services Specs</option>
+                    <option value="option5">Request Additional Design Specs</option>
+                    <option value="option6">Create A New Client</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <input id="submitButton" type="submit" value="Submit">
+            <input id="resetButton" type="reset" value="Reset">
+        </div>
+    </form>
+
+    <script src="Project1index.js"></script>
+</body>
+</html>

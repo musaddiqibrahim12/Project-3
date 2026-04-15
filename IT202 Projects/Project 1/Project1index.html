@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Luxe Living Login</title>
     <link rel="stylesheet" href="Project1style.css">
 </head>
 <body>
-    <div class="EntireForm">
+    <form class="EntireForm" id="loginForm" action="login.php" method="post">
         <h1>Luxe Living</h1>
-        <!-- first name-->
+
         <div>
             <label class="label">Designer's First Name</label>
             <div class="inputRow">
@@ -18,7 +18,6 @@
             </div>
         </div>
 
-        <!-- last name -->
         <div>
             <label class="label">Designer's Last Name</label>
             <div class="inputRow">
@@ -27,7 +26,6 @@
             </div>
         </div>
 
-        <!-- password -->
         <div>
             <label class="label">Designer's Password</label>
             <div class="inputRow">
@@ -38,15 +36,15 @@
                 <span class="required">REQUIRED</span>
             </div>
         </div>
-        <!-- ID -->
-         <div>
+
+        <div>
             <label class="label">Designer's ID#</label>
             <div class="inputRow">
                 <input id="designerID" name="designerID" placeholder="Example: 246" type="text" required>
                 <span class="required">REQUIRED</span>
             </div>
-         </div>
-        <!-- Phone # -->
+        </div>
+
         <div>
             <label class="label">Designer's Phone Number</label>
             <div class="inputRow">
@@ -54,24 +52,24 @@
                 <span class="required">REQUIRED</span>
             </div>
         </div>
-        <!-- Email -->
+
         <div>
             <label class="label">Designer's Email</label>
             <div class="inputRow">
-                <input id="designerEmail" name="designerEmail" placeholder="Example:john@LL.com" type="text" required>
+                <input id="designerEmail" name="designerEmail" placeholder="Example: john@LL.com" type="text">
                 <span class="required">REQUIRED</span>
             </div>
         </div>
-        <!-- check box -->
+
         <div class="checkBox">
-            <input type="checkbox" id="emailCheckBox">
+            <input type="checkbox" id="emailCheckBox" name="emailCheckBox" value="yes">
             <label class="label">Check the box to request an Email Confirmation</label>
         </div>
-        <!-- drop down menu -->
+
         <div class="dropDownMenu">
             <div>
                 <label class="label">Select a Transaction</label>
-                <select id="transactionSelect">
+                <select id="transactionSelect" name="transactionSelect" required>
                     <option value=""></option>
                     <option value="option1">Search a Designer's Accounts</option>
                     <option value="option2">Book a Client's Design Meeting</option>
@@ -82,13 +80,13 @@
                 </select>
             </div>
         </div>
-        <!-- Submit button & Reset button -->
-        <div>
-            <input id="submitButton" type="button" value="Submit" onclick="">
-            <input id="resetButton" type="button" value="Reset" onclick="">
-        </div>
 
-    </div>
-<script src="Project1index.js"></script>
+        <div>
+            <input id="submitButton" type="submit" value="Submit">
+            <input id="resetButton" type="reset" value="Reset">
+        </div>
+    </form>
+
+    <script src="Project1index.js"></script>
 </body>
 </html>
