@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once "db.php";
 
@@ -16,17 +19,22 @@ if (isset($_POST['submitBooking'])) {
 
     $designerPk = $_SESSION['designer_pk'];
 
-    // Check if client exists
     $checkClientSql = "SELECT client_pk FROM clients
                        WHERE client_first_name = ?
                        AND client_last_name = ?
                        AND client_id_number = ?";
+
     $stmt = $conn->prepare($checkClientSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("sss", $clientFirstName, $clientLastName, $clientID);
     $stmt->execute();
-    $result = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($result->num_rows === 0) {
+    if ($stmt->num_rows === 0) {
         echo "<script>
                 if (confirm('Client does not exist. Press OK to re-enter data or Cancel to create a new client account.')) {
                     window.location.href='book_meeting.php';
@@ -37,47 +45,73 @@ if (isset($_POST['submitBooking'])) {
         exit();
     }
 
-    $clientRow = $result->fetch_assoc();
-    $clientPk = $clientRow['client_pk'];
+    $stmt->bind_result($clientPk);
+    $stmt->fetch();
+    $stmt->close();
 
-    // Generate random meeting ID
     $meetingID = rand(1000, 9999);
 
-    // Avoid duplicate random meeting IDs
     $checkMeetingIdSql = "SELECT meeting_pk FROM meetings WHERE meeting_id_number = ?";
-    $stmt = $conn->prepare($checkMeetingIdSql);
-    $stmt->bind_param("i", $meetingID);
-    $stmt->execute();
-    $meetingIdResult = $stmt->get_result();
 
-    while ($meetingIdResult->num_rows > 0) {
-        $meetingID = rand(1000, 9999);
+    do {
         $stmt = $conn->prepare($checkMeetingIdSql);
+
+        if (!$stmt) {
+            die("SQL prepare failed: " . $conn->error);
+        }
+
         $stmt->bind_param("i", $meetingID);
         $stmt->execute();
-        $meetingIdResult = $stmt->get_result();
-    }
+        $stmt->store_result();
 
-    // Link designer and client if not already linked
+        $duplicateMeeting = ($stmt->num_rows > 0);
+        $stmt->close();
+
+        if ($duplicateMeeting) {
+            $meetingID = rand(1000, 9999);
+        }
+
+    } while ($duplicateMeeting);
+
     $linkSql = "SELECT designer_client_pk FROM designer_clients
                 WHERE designer_fk = ? AND client_fk = ?";
-    $stmt = $conn->prepare($linkSql);
-    $stmt->bind_param("ii", $designerPk, $clientPk);
-    $stmt->execute();
-    $linkResult = $stmt->get_result();
 
-    if ($linkResult->num_rows === 0) {
-        $insertLinkSql = "INSERT INTO designer_clients (designer_fk, client_fk) VALUES (?, ?)";
-        $stmt = $conn->prepare($insertLinkSql);
-        $stmt->bind_param("ii", $designerPk, $clientPk);
-        $stmt->execute();
+    $stmt = $conn->prepare($linkSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
     }
 
-    // Insert meeting
+    $stmt->bind_param("ii", $designerPk, $clientPk);
+    $stmt->execute();
+    $stmt->store_result();
+
+    $linkExists = ($stmt->num_rows > 0);
+    $stmt->close();
+
+    if (!$linkExists) {
+        $insertLinkSql = "INSERT INTO designer_clients (designer_fk, client_fk) VALUES (?, ?)";
+        $stmt = $conn->prepare($insertLinkSql);
+
+        if (!$stmt) {
+            die("SQL prepare failed: " . $conn->error);
+        }
+
+        $stmt->bind_param("ii", $designerPk, $clientPk);
+        $stmt->execute();
+        $stmt->close();
+    }
+
     $insertMeetingSql = "INSERT INTO meetings
                          (meeting_id_number, designer_fk, client_fk, meeting_date, meeting_time)
                          VALUES (?, ?, ?, ?, ?)";
+
     $stmt = $conn->prepare($insertMeetingSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("iiiss", $meetingID, $designerPk, $clientPk, $meetingDate, $meetingTime);
 
     if ($stmt->execute()) {
@@ -86,6 +120,8 @@ if (isset($_POST['submitBooking'])) {
     } else {
         echo "<script>alert('Error booking design meeting.');</script>";
     }
+
+    $stmt->close();
 }
 ?>
 

@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once "db.php";
 
@@ -8,37 +11,50 @@ if (!isset($_SESSION['designer_pk'])) {
 }
 
 if (isset($_POST['submitSpecs'])) {
-    $meetingID        = trim($_POST['meetingID']);
-    $serviceType      = trim($_POST['designServiceType']);
-    $designCost       = trim($_POST['designCost']);
+    $meetingID   = trim($_POST['meetingID']);
+    $serviceType = trim($_POST['designServiceType']);
+    $designCost  = trim($_POST['designCost']);
 
     $designerPk = $_SESSION['designer_pk'];
 
-    // Check that a meeting exists for the logged-in designer
-    $meetingSql = "SELECT * FROM meetings
+    $meetingSql = "SELECT client_fk FROM meetings
                    WHERE meeting_id_number = ?
                    AND designer_fk = ?";
+
     $stmt = $conn->prepare($meetingSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("ii", $meetingID, $designerPk);
     $stmt->execute();
-    $meetingResult = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($meetingResult->num_rows === 0) {
+    if ($stmt->num_rows === 0) {
         echo "<script>alert('No design meeting has been scheduled. Please check the information and re-enter valid data.'); window.location.href='request_specs.php';</script>";
         exit();
     }
 
-    $meetingRow = $meetingResult->fetch_assoc();
-    $clientPk = $meetingRow['client_fk'];
+    $stmt->bind_result($clientPk);
+    $stmt->fetch();
+    $stmt->close();
 
-    // Check whether design specs already exist
-    $specSql = "SELECT * FROM design_specs WHERE client_fk = ?";
+    $specSql = "SELECT client_fk FROM design_specs WHERE client_fk = ?";
+
     $stmt = $conn->prepare($specSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("i", $clientPk);
     $stmt->execute();
-    $specResult = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($specResult->num_rows > 0) {
+    if ($stmt->num_rows > 0) {
+        $stmt->close();
+
         echo "<script>
                 if (confirm('Design specs already exist for this project. Press OK to go to Request Additional Design Specs.')) {
                     window.location.href='additional_specs.php';
@@ -49,11 +65,18 @@ if (isset($_POST['submitSpecs'])) {
         exit();
     }
 
-    // Insert new design specs
+    $stmt->close();
+
     $insertSql = "INSERT INTO design_specs
                   (client_fk, design_service_type, design_cost)
                   VALUES (?, ?, ?)";
+
     $stmt = $conn->prepare($insertSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("isd", $clientPk, $serviceType, $designCost);
 
     if ($stmt->execute()) {
@@ -62,6 +85,8 @@ if (isset($_POST['submitSpecs'])) {
     } else {
         echo "<script>alert('Error adding design specs.');</script>";
     }
+
+    $stmt->close();
 }
 ?>
 

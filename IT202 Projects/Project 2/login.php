@@ -1,4 +1,7 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once "db.php";
 
@@ -31,15 +34,27 @@ if ($emailChecked) {
 }
 
 $stmt->execute();
-$result = $stmt->get_result();
 
-if ($result->num_rows === 1) {
-    $designer = $result->fetch_assoc();
+$stmt->store_result();
 
-    $_SESSION['designer_pk'] = $designer['designer_pk'];
-    $_SESSION['designer_first_name'] = $designer['designer_first_name'];
-    $_SESSION['designer_last_name'] = $designer['designer_last_name'];
-    $_SESSION['designer_id_number'] = $designer['designer_id_number'];
+if ($stmt->num_rows === 1) {
+
+    $stmt->bind_result(
+        $designerPk,
+        $designerFirstName,
+        $designerLastName,
+        $designerPassword,
+        $designerIDNumber,
+        $designerPhone,
+        $designerEmail
+    );
+
+    $stmt->fetch();
+
+    $_SESSION['designer_pk'] = $designerPk;
+    $_SESSION['designer_first_name'] = $designerFirstName;
+    $_SESSION['designer_last_name'] = $designerLastName;
+    $_SESSION['designer_id_number'] = $designerIDNumber;
 
     switch ($transaction) {
         case "option1":
@@ -61,11 +76,11 @@ if ($result->num_rows === 1) {
             header("Location: create_client.php");
             exit();
         default:
-            echo "<script>alert('Please select a transaction.'); window.location.href='index.html';</script>";
+            echo "<script>alert('Please select a transaction.'); window.location.href='Project1index.html';</script>";
             exit();
     }
 } else {
-    echo "<script>alert('Designer login information could not be verified.'); window.location.href='index.html';</script>";
+    echo "<script>alert('Designer login information could not be verified.'); window.location.href='Project1index.html';</script>";
     exit();
 }
 ?>

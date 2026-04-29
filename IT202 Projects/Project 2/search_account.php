@@ -1,9 +1,12 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once "db.php";
 
 if (!isset($_SESSION['designer_pk'])) {
-    header("Location: index.html");
+    header("Location: Project1index.html");
     exit();
 }
 
@@ -38,10 +41,38 @@ $sql = "SELECT
         WHERE d.designer_pk = ?";
 
 $stmt = $conn->prepare($sql);
+
+if (!$stmt) {
+    die("SQL prepare failed: " . $conn->error);
+}
+
 $stmt->bind_param("i", $designerPk);
 $stmt->execute();
-$result = $stmt->get_result();
+$stmt->store_result();
+
+$stmt->bind_result(
+    $designerFirstName,
+    $designerLastName,
+    $designerIDNumber,
+    $designerPhone,
+    $designerEmail,
+    $clientFirstName,
+    $clientLastName,
+    $clientIDNumber,
+    $streetNumber,
+    $streetName,
+    $city,
+    $state,
+    $zipCode,
+    $clientPhone,
+    $meetingIDNumber,
+    $meetingDate,
+    $meetingTime,
+    $designServiceType,
+    $designCost
+);
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,58 +82,60 @@ $result = $stmt->get_result();
     <link rel="stylesheet" href="Project1style.css">
 </head>
 <body>
-    <?php include 'navbar.php'; ?>
 
-    <div class="EntireForm">
-        <h1>Designer Account Information</h1>
+<?php include 'navbar.php'; ?>
 
-        <table border="1" cellpadding="10" cellspacing="0">
+<div class="EntireForm">
+    <h1>Designer Account Information</h1>
+
+    <table border="1" cellpadding="10" cellspacing="0">
+        <tr>
+            <th>Designer First Name</th>
+            <th>Designer Last Name</th>
+            <th>Designer ID</th>
+            <th>Designer Phone</th>
+            <th>Designer Email</th>
+            <th>Client First Name</th>
+            <th>Client Last Name</th>
+            <th>Client ID</th>
+            <th>Street Number</th>
+            <th>Street Name</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Zip Code</th>
+            <th>Client Phone</th>
+            <th>Meeting ID</th>
+            <th>Meeting Date</th>
+            <th>Meeting Time</th>
+            <th>Design Service Type</th>
+            <th>Design Cost</th>
+        </tr>
+
+        <?php while ($stmt->fetch()) { ?>
             <tr>
-                <th>Designer First Name</th>
-                <th>Designer Last Name</th>
-                <th>Designer ID</th>
-                <th>Designer Phone</th>
-                <th>Designer Email</th>
-                <th>Client First Name</th>
-                <th>Client Last Name</th>
-                <th>Client ID</th>
-                <th>Street Number</th>
-                <th>Street Name</th>
-                <th>City</th>
-                <th>State</th>
-                <th>Zip Code</th>
-                <th>Client Phone</th>
-                <th>Meeting ID</th>
-                <th>Meeting Date</th>
-                <th>Meeting Time</th>
-                <th>Design Service Type</th>
-                <th>Design Cost</th>
+                <td><?php echo htmlspecialchars($designerFirstName ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designerLastName ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designerIDNumber ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designerPhone ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designerEmail ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($clientFirstName ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($clientLastName ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($clientIDNumber ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($streetNumber ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($streetName ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($city ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($state ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($zipCode ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($clientPhone ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($meetingIDNumber ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($meetingDate ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($meetingTime ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designServiceType ?? ""); ?></td>
+                <td><?php echo htmlspecialchars($designCost ?? ""); ?></td>
             </tr>
+        <?php } ?>
+    </table>
+</div>
 
-            <?php while ($row = $result->fetch_assoc()) { ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($row['designer_first_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['designer_last_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['designer_id_number']); ?></td>
-                    <td><?php echo htmlspecialchars($row['designer_phone']); ?></td>
-                    <td><?php echo htmlspecialchars($row['designer_email']); ?></td>
-                    <td><?php echo htmlspecialchars($row['client_first_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['client_last_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['client_id_number']); ?></td>
-                    <td><?php echo htmlspecialchars($row['street_number']); ?></td>
-                    <td><?php echo htmlspecialchars($row['street_name']); ?></td>
-                    <td><?php echo htmlspecialchars($row['city']); ?></td>
-                    <td><?php echo htmlspecialchars($row['state']); ?></td>
-                    <td><?php echo htmlspecialchars($row['zip_code']); ?></td>
-                    <td><?php echo htmlspecialchars($row['client_phone']); ?></td>
-                    <td><?php echo htmlspecialchars($row['meeting_id_number']); ?></td>
-                    <td><?php echo htmlspecialchars($row['meeting_date']); ?></td>
-                    <td><?php echo htmlspecialchars($row['meeting_time']); ?></td>
-                    <td><?php echo htmlspecialchars($row['design_service_type']); ?></td>
-                    <td><?php echo htmlspecialchars($row['design_cost']); ?></td>
-                </tr>
-            <?php } ?>
-        </table>
-    </div>
 </body>
 </html>

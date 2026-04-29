@@ -1,49 +1,84 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 require_once "db.php";
 
 if (isset($_POST['submitClientInfo'])) {
-    $clientID      = trim($_POST['clientID']);
-    $streetNumber  = trim($_POST['streetNumber']);
-    $streetName    = trim($_POST['streetName']);
-    $city          = trim($_POST['city']);
-    $state         = trim($_POST['state']);
-    $zipCode       = trim($_POST['zipCode']);
-    $clientPhone   = trim($_POST['clientPhone']);
 
-    // Find the client by client ID number
+    $clientID     = trim($_POST['clientID']);
+    $streetNumber = trim($_POST['streetNumber']);
+    $streetName   = trim($_POST['streetName']);
+    $city         = trim($_POST['city']);
+    $state        = trim($_POST['state']);
+    $zipCode      = trim($_POST['zipCode']);
+    $clientPhone  = trim($_POST['clientPhone']);
+
     $findClientSql = "SELECT client_pk FROM clients WHERE client_id_number = ?";
+
     $stmt = $conn->prepare($findClientSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("s", $clientID);
     $stmt->execute();
-    $result = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($result->num_rows === 0) {
+    if ($stmt->num_rows === 0) {
+        $stmt->close();
+
         echo "<script>alert('Client account not found. Please create the client account first.'); window.location.href='create_client.php';</script>";
         exit();
     }
 
-    $clientRow = $result->fetch_assoc();
-    $clientPk = $clientRow['client_pk'];
+    $stmt->bind_result($clientPk);
+    $stmt->fetch();
+    $stmt->close();
 
-    // Check whether personal info already exists
-    $checkInfoSql = "SELECT * FROM client_personal_info WHERE client_fk = ?";
+    $checkInfoSql = "SELECT client_fk FROM client_personal_info WHERE client_fk = ?";
+
     $stmt = $conn->prepare($checkInfoSql);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
     $stmt->bind_param("i", $clientPk);
     $stmt->execute();
-    $infoResult = $stmt->get_result();
+    $stmt->store_result();
 
-    if ($infoResult->num_rows > 0) {
+    if ($stmt->num_rows > 0) {
+        $stmt->close();
+
         echo "<script>alert('Client personal information record already exists.'); window.location.href='client_info.php';</script>";
         exit();
     }
 
-    // Insert personal info
+    $stmt->close();
+
     $insertSql = "INSERT INTO client_personal_info
                   (client_fk, street_number, street_name, city, state, zip_code, client_phone)
                   VALUES (?, ?, ?, ?, ?, ?, ?)";
+
     $stmt = $conn->prepare($insertSql);
-    $stmt->bind_param("issssss", $clientPk, $streetNumber, $streetName, $city, $state, $zipCode, $clientPhone);
+
+    if (!$stmt) {
+        die("SQL prepare failed: " . $conn->error);
+    }
+
+    $stmt->bind_param(
+        "issssss",
+        $clientPk,
+        $streetNumber,
+        $streetName,
+        $city,
+        $state,
+        $zipCode,
+        $clientPhone
+    );
 
     if ($stmt->execute()) {
         echo "<script>alert('Client information record created successfully.'); window.location.href='client_info.php';</script>";
@@ -51,6 +86,8 @@ if (isset($_POST['submitClientInfo'])) {
     } else {
         echo "<script>alert('Error creating client information record.');</script>";
     }
+
+    $stmt->close();
 }
 ?>
 
@@ -67,9 +104,11 @@ if (isset($_POST['submitClientInfo'])) {
 <?php include 'navbar.php'; ?>
 
 <div class="EntireForm">
+
     <h1>New Client Personal Information</h1>
 
     <form method="post">
+
         <div>
             <label class="label">Client ID</label>
             <div class="inputRow">
@@ -122,6 +161,7 @@ if (isset($_POST['submitClientInfo'])) {
         <div>
             <input type="submit" name="submitClientInfo" value="Create Client Info">
         </div>
+
     </form>
 </div>
 
